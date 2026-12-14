@@ -440,7 +440,7 @@
     /* Duration Plan (1M vs 3M Cards) */
     .duration-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
       gap: 8px;
       margin-top: 10px;
     }
@@ -765,6 +765,12 @@
           <div class="sport-scroll-wrap" id="sportPillContainer"></div>
         </div>
 
+        <!-- 3C-0. Combo Offer Bundles (Multi-Batch Discount Offers) -->
+        <div class="field-group" id="comboSection" style="display: none;">
+          <label class="field-label" style="color: #6b21a8;">⚡ Combo &amp; Saver Offers (Multiple Batches)</label>
+          <div class="batch-list" id="comboCardsContainer"></div>
+        </div>
+
         <!-- 3C. Choose Training Batch (Batch Cards with Schedule & Price) -->
         <div class="field-group">
           <label class="field-label">Choose Training Batch <span class="req">*</span></label>
@@ -773,20 +779,10 @@
           </div>
         </div>
 
-        <!-- 3D. Billing Duration Plan (1M vs 3M Cards) -->
+        <!-- 3D. Billing Duration Plan -->
         <div class="field-group" id="durationSection" style="display: none; padding-top: 8px; border-top: 1px solid var(--slate-100);">
           <label class="field-label">Billing Duration Plan</label>
-          <div class="duration-grid">
-            <div class="duration-card active" id="card1m" onclick="selectDuration(1)">
-              <div class="d-title">1 Month Plan</div>
-              <div class="d-price" id="labelPrice1m">₹3,000</div>
-            </div>
-            <div class="duration-card" id="card3m" onclick="selectDuration(3)">
-              <div class="badge-quarterly">Quarterly</div>
-              <div class="d-title">3 Months Plan</div>
-              <div class="d-price" id="labelPrice3m">₹8,000</div>
-            </div>
-          </div>
+          <div class="duration-grid" id="durationCardsContainer"></div>
         </div>
       </section>
 
@@ -838,12 +834,14 @@
     let allAcademies = [];
     let allSports = [];
     let allBatches = [];
+    let allPacks = [];
     let batchCapacity = {};
 
     let selectedAcademyId = '';
     let selectedSportId = '';
     let selectedBatchId = '';
     let planDuration = 1;
+    let selectedPackId = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await loadMetadata();
@@ -852,11 +850,12 @@
     // 1. Load Data from Supabase
     async function loadMetadata() {
       try {
-        const [acadRes, sportRes, batchRes, enrRes] = await Promise.all([
+        const [acadRes, sportRes, batchRes, occRes, packRes] = await Promise.all([
           db.from('academies').select('id, name, address, code').eq('active', true).order('name'),
           db.from('sports').select('id, name, icon, code').eq('active', true).order('name'),
-          db.from('batches').select('id, academy_id, sport_id, name, schedule, time_start, time_end, fee_amount, fee_amount_3m, max_capacity, active').eq('active', true).order('time_start'),
-          db.from('enrollments').select('batch_id').eq('active', true)
+          db.from('batches').select('id, academy_id, sport_id, name, schedule, time_start, time_end, fee_amount, max_capacity, active').eq('active', true).order('time_start'),
+          db.rpc('get_public_batch_occupancy'),
+          db.from('enrollment_packs').select('id, academy_id, name, duration_months, total_price, active, pack_batches(batch_id)').eq('active', true)
         ]);
 
         if (acadRes.error) throw acadRes.error;
@@ -866,27 +865,52 @@
         allAcademies = acadRes.data || [];
         allSports = sportRes.data || [];
         allBatches = batchRes.data || [];
+        allPacks = (packRes?.data || []).map(p => ({
+          ...p,
+          batch_ids: (p.pack_batches || []).map(pb => pb.batch_id)
+        }));
 
-        // Build capacity map
-        const enrollments = enrRes.data || [];
+        // Build capacity map (RPC keeps counts accurate even when enrollments anon SELECT is locked)
         allBatches.forEach(b => {
           const max = Number(b.max_capacity) || 30;
           batchCapacity[b.id] = { enrolled: 0, max, isFull: false };
         });
-        enrollments.forEach(e => {
-          if (batchCapacity[e.batch_id]) {
-            batchCapacity[e.batch_id].enrolled += 1;
-            if (batchCapacity[e.batch_id].enrolled >= batchCapacity[e.batch_id].max) {
-              batchCapacity[e.batch_id].isFull = true;
+
+        if (!occRes.error && Array.isArray(occRes.data)) {
+          occRes.data.forEach(row => {
+            if (batchCapacity[row.batch_id]) {
+              batchCapacity[row.batch_id].enrolled = Number(row.enrolled_count) || 0;
+              if (batchCapacity[row.batch_id].enrolled >= batchCapacity[row.batch_id].max) {
+                batchCapacity[row.batch_id].isFull = true;
+              }
             }
-          }
-        });
+          });
+        } else {
+          const { data: enrollments } = await db.from('enrollments').select('batch_id').eq('active', true);
+          (enrollments || []).forEach(e => {
+            if (batchCapacity[e.batch_id]) {
+              batchCapacity[e.batch_id].enrolled += 1;
+              if (batchCapacity[e.batch_id].enrolled >= batchCapacity[e.batch_id].max) {
+                batchCapacity[e.batch_id].isFull = true;
+              }
+            }
+          });
+        }
 
         renderAcademies();
       } catch (err) {
         console.error('Metadata load error:', err);
         showAlert('Could not load academy schedule. Please refresh the page.', 'error');
       }
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     // 2. Render Academy Chips
@@ -903,7 +927,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'chip-btn' + (idx === 0 ? ' active' : '');
-        btn.innerHTML = `<span>📍</span> <span>${acad.name}</span>`;
+        btn.innerHTML = `<span>📍</span> <span>${escapeHtml(acad.name)}</span>`;
         btn.onclick = () => selectAcademy(acad.id, btn);
         container.appendChild(btn);
       });
@@ -911,6 +935,7 @@
       // Default select the first academy branch
       selectedAcademyId = allAcademies[0].id;
       renderSports();
+      renderComboOffers();
       renderBatches();
     }
 
@@ -918,11 +943,14 @@
       selectedAcademyId = id;
       selectedSportId = '';
       selectedBatchId = '';
+      selectedPackId = null;
+      planDuration = 1;
 
       document.querySelectorAll('#academyChipContainer .chip-btn').forEach(b => b.classList.remove('active'));
       btnElement.classList.add('active');
 
       renderSports();
+      renderComboOffers();
       renderBatches();
     }
 
@@ -950,7 +978,7 @@
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'sport-pill';
-        pill.innerHTML = `<span>${sport.icon || '🏅'}</span> <span>${sport.name}</span>`;
+        pill.innerHTML = `<span>${escapeHtml(sport.icon || '🏅')}</span> <span>${escapeHtml(sport.name)}</span>`;
         pill.onclick = () => selectSport(sport.id, pill);
         container.appendChild(pill);
       });
@@ -959,11 +987,94 @@
     function selectSport(id, pillElement) {
       selectedSportId = id;
       selectedBatchId = '';
+      selectedPackId = null;
+      planDuration = 1;
 
       document.querySelectorAll('#sportPillContainer .sport-pill').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('#comboCardsContainer .batch-card').forEach(c => c.classList.remove('active'));
       pillElement.classList.add('active');
 
       renderBatches();
+    }
+
+    function renderComboOffers() {
+      const sec = document.getElementById('comboSection');
+      const container = document.getElementById('comboCardsContainer');
+      if (!sec || !container) return;
+      container.innerHTML = '';
+
+      const combos = allPacks.filter(
+        p => p.academy_id === selectedAcademyId && (p.batch_ids || []).length > 1
+      );
+
+      if (combos.length === 0) {
+        sec.style.display = 'none';
+        return;
+      }
+
+      sec.style.display = 'block';
+      combos.forEach(combo => {
+        const bundled = (combo.batch_ids || [])
+          .map(bId => allBatches.find(b => b.id === bId))
+          .filter(Boolean);
+        if (bundled.length < 2) return;
+
+        const months = Math.max(1, Number(combo.duration_months) || 1);
+        const stdMonthly = bundled.reduce((sum, b) => sum + (b.fee_amount != null ? Number(b.fee_amount) : 3000), 0);
+        const stdTotal = stdMonthly * months;
+        const offerPrice = Number(combo.total_price) || 0;
+        const savings = stdTotal > offerPrice ? stdTotal - offerPrice : 0;
+        const anyFull = combo.batch_ids.some(bId => batchCapacity[bId]?.isFull);
+        const batchNames = bundled.map(b => b.name).join(' + ');
+
+        const card = document.createElement('div');
+        card.className = `batch-card ${anyFull ? 'full' : ''}`;
+        card.id = `combo-${combo.id}`;
+        card.style.borderColor = '#d8b4fe';
+        card.style.background = '#faf5ff';
+
+        card.innerHTML = `
+          <div class="batch-card-top">
+            <div class="batch-radio-title">
+              <div class="radio-circle">✓</div>
+              <div class="batch-name">⚡ ${escapeHtml(combo.name)} (${months}M)</div>
+            </div>
+            ${anyFull
+              ? '<span class="batch-full-badge">SEAT FULL</span>'
+              : `<span class="batch-price" style="color:#6b21a8;">₹${offerPrice.toLocaleString('en-IN')}</span>`
+            }
+          </div>
+          <div class="batch-card-bottom">
+            <span class="batch-schedule" style="color:#581c87;font-weight:700;">Includes: ${escapeHtml(batchNames)}</span>
+            ${savings > 0 ? `<span class="batch-time" style="color:#059669;font-weight:800;">Save ₹${savings.toLocaleString('en-IN')}</span>` : ''}
+          </div>
+        `;
+
+        if (!anyFull) {
+          card.onclick = () => selectComboOffer(combo.id);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    function selectComboOffer(packId) {
+      const combo = allPacks.find(p => p.id === packId);
+      if (!combo || !(combo.batch_ids || []).length) return;
+
+      document.querySelectorAll('#batchCardsContainer .batch-card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#comboCardsContainer .batch-card').forEach(c => c.classList.remove('active'));
+
+      const el = document.getElementById(`combo-${packId}`);
+      if (el) el.classList.add('active');
+
+      const primaryBatch = allBatches.find(b => b.id === combo.batch_ids[0]);
+      selectedSportId = primaryBatch && primaryBatch.sport_id ? primaryBatch.sport_id : '';
+      selectedBatchId = combo.batch_ids[0];
+      selectedPackId = combo.id;
+      planDuration = Math.max(1, Number(combo.duration_months) || 1);
+
+      const durationSec = document.getElementById('durationSection');
+      if (durationSec) durationSec.style.display = 'none';
     }
 
     // 4. Render Batch Cards (Exact Phone App Card Layout)
@@ -992,7 +1103,7 @@
       filtered.forEach((batch, idx) => {
         const cap = batchCapacity[batch.id];
         const isFull = cap ? cap.isFull : false;
-        const fee1m = Number(batch.fee_amount || 3000);
+        const fee1m = batch.fee_amount != null ? Number(batch.fee_amount) : 3000;
 
         const card = document.createElement('div');
         card.className = `batch-card ${isFull ? 'full' : ''}`;
@@ -1002,7 +1113,7 @@
           <div class="batch-card-top">
             <div class="batch-radio-title">
               <div class="radio-circle">✓</div>
-              <div class="batch-name">${batch.name}</div>
+              <div class="batch-name">${escapeHtml(batch.name)}</div>
             </div>
             ${isFull 
               ? '<span class="batch-full-badge">FULL</span>' 
@@ -1010,8 +1121,8 @@
             }
           </div>
           <div class="batch-card-bottom">
-            <span class="batch-schedule">📅 ${batch.schedule || 'Regular'}</span>
-            <span class="batch-time">⏰ ${batch.time_start || ''} - ${batch.time_end || ''}</span>
+            <span class="batch-schedule">📅 ${escapeHtml(batch.schedule || 'Regular')}</span>
+            <span class="batch-time">⏰ ${escapeHtml(batch.time_start || '')} - ${escapeHtml(batch.time_end || '')}</span>
           </div>
         `;
 
@@ -1034,32 +1145,80 @@
     function selectBatch(id) {
       selectedBatchId = id;
       document.querySelectorAll('#batchCardsContainer .batch-card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#comboCardsContainer .batch-card').forEach(c => c.classList.remove('active'));
       
       const el = document.getElementById(`batch-${id}`);
       if (el) el.classList.add('active');
 
-      // Update 1M vs 3M prices for selected batch
+      // Update dynamic duration plans for selected batch (1M base + active single-batch offer packs)
       const batch = allBatches.find(b => b.id === id);
       const durationSec = document.getElementById('durationSection');
+      const container = document.getElementById('durationCardsContainer');
 
       if (batch) {
         durationSec.style.display = 'block';
-        const fee1m = Number(batch.fee_amount || 3000);
-        const fee3m = batch.fee_amount_3m != null && Number(batch.fee_amount_3m) > 0
-          ? Number(batch.fee_amount_3m)
-          : Math.round(fee1m * 3 * 0.9);
+        const fee1m = batch.fee_amount != null ? Number(batch.fee_amount) : 3000;
+        const singleBatchPacks = allPacks
+          .filter(p => (p.batch_ids || []).includes(batch.id) && (p.batch_ids || []).length === 1)
+          .sort((a, b) => Number(a.duration_months) - Number(b.duration_months));
 
-        document.getElementById('labelPrice1m').textContent = `₹${fee1m.toLocaleString('en-IN')}`;
-        document.getElementById('labelPrice3m').textContent = `₹${fee3m.toLocaleString('en-IN')}`;
+        const options = [];
+        const has1mPack = singleBatchPacks.some(p => Number(p.duration_months) === 1);
+        if (!has1mPack) {
+          options.push({ key: '1', months: 1, packId: null, title: '1 Month Plan', price: fee1m, savings: 0, badge: '' });
+        }
+        singleBatchPacks.forEach(p => {
+          const months = Math.max(1, Number(p.duration_months) || 1);
+          const stdCost = fee1m * months;
+          const price = Number(p.total_price) || 0;
+          const savings = stdCost > price ? stdCost - price : 0;
+          options.push({
+            key: `pack-${p.id}`,
+            months,
+            packId: p.id,
+            title: `${p.name} (${months}M)`,
+            price,
+            savings,
+            badge: savings > 0 ? `Save ₹${savings.toLocaleString('en-IN')}` : ''
+          });
+        });
+
+        options.sort((a, b) => a.months - b.months);
+        const defaultOpt = options[0] || { months: 1, packId: null };
+        planDuration = defaultOpt.months;
+        selectedPackId = defaultOpt.packId;
+
+        let html = '';
+        options.forEach((opt, idx) => {
+          const safeIdSuffix = escapeHtml(opt.packId || String(opt.months));
+          const cardId = opt.packId ? `card-pack-${safeIdSuffix}` : `card-plan-${opt.months}`;
+          const argPack = opt.packId ? `'${escapeHtml(opt.packId)}'` : 'null';
+          html += `
+            <div class="duration-card ${idx === 0 ? 'active' : ''}" id="${cardId}" onclick="selectDuration(${opt.months}, ${argPack})">
+              ${opt.badge ? `<div class="badge-quarterly" style="${opt.savings > 0 ? 'background:#059669' : ''}">${escapeHtml(opt.badge)}</div>` : ''}
+              <div class="d-title">${escapeHtml(opt.title)}</div>
+              <div class="d-price">₹${Number(opt.price).toLocaleString('en-IN')}</div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
       } else {
         durationSec.style.display = 'none';
       }
     }
 
-    function selectDuration(months) {
+    function selectDuration(months, packId = null) {
       planDuration = months;
-      document.getElementById('card1m').classList.toggle('active', months === 1);
-      document.getElementById('card3m').classList.toggle('active', months === 3);
+      selectedPackId = packId || null;
+      document.querySelectorAll('.duration-card').forEach(c => c.classList.remove('active'));
+      if (packId) {
+        const el = document.getElementById(`card-pack-${packId}`);
+        if (el) el.classList.add('active');
+      } else {
+        const el = document.getElementById(`card-plan-${months}`);
+        if (el) el.classList.add('active');
+      }
     }
 
     function togglePassVisibility() {
@@ -1108,7 +1267,7 @@
       btn.innerHTML = '<span class="spinner"></span> <span>Submitting Application...</span>';
 
       const selectedBatch = allBatches.find(b => b.id === selectedBatchId);
-      const sportId = selectedSportId || (selectedBatch ? selectedBatch.sport_id : '');
+      const sportId = (selectedBatch && selectedBatch.sport_id) ? selectedBatch.sport_id : selectedSportId;
 
       try {
         let result = null;
@@ -1126,7 +1285,8 @@
             p_date_of_birth: dob,
             p_emergency_contact: guardian,
             p_emergency_phone: emergencyPhone || phone,
-            p_plan_duration_months: planDuration
+            p_plan_duration_months: planDuration,
+            p_pack_id: selectedPackId || null
           });
 
           if (!rpcErr && rpcData) {
@@ -1171,6 +1331,7 @@
             sport_id: sportId,
             batch_id: selectedBatchId,
             plan_duration_months: planDuration,
+            pack_id: selectedPackId || null,
             status: 'pending',
             requested_at: new Date().toISOString()
           });
@@ -1190,7 +1351,7 @@
 
         document.getElementById('sucName').textContent = name;
         document.getElementById('sucPhone').textContent = phone;
-        document.getElementById('sucId').textContent = result.user_id || 'Assigned';
+        document.getElementById('sucId').textContent = result.student_id || result.user_id || 'Assigned';
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
