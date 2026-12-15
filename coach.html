@@ -392,6 +392,208 @@
       cursor: not-allowed;
     }
 
+    /* Avatar Picker & Circular Cropper Modal */
+    .avatar-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px dashed var(--slate-300);
+      background: var(--slate-50);
+    }
+
+    .avatar-circle-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 24px;
+      color: var(--slate-500);
+    }
+
+    .avatar-circle-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-picker-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .avatar-picker-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 2px;
+    }
+
+    .avatar-picker-sub {
+      font-size: 11px;
+      color: var(--slate-500);
+      margin-bottom: 8px;
+    }
+
+    .avatar-btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-avatar-pick {
+      border: 1px solid var(--blue-600);
+      background: var(--blue-50);
+      color: var(--blue-600);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .btn-avatar-remove {
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--rose-500);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .crop-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .crop-modal-backdrop.open {
+      display: flex;
+    }
+
+    .crop-modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+      text-align: center;
+    }
+
+    .crop-modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 4px;
+    }
+
+    .crop-modal-sub {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      margin-bottom: 14px;
+    }
+
+    .crop-stage-wrap {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 3px solid #1688ff;
+      background: #0f172a;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 6px 20px rgba(22, 136, 255, 0.25);
+    }
+
+    .crop-stage-wrap:active {
+      cursor: grabbing;
+    }
+
+    .crop-toolbar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 999px;
+      padding: 6px 12px;
+      margin-bottom: 14px;
+    }
+
+    .crop-tool-btn {
+      border: none;
+      background: #ffffff;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .crop-zoom-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      min-width: 38px;
+    }
+
+    .crop-footer {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-crop-cancel {
+      flex: 1;
+      height: 42px;
+      border: 1px solid var(--slate-300);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-crop-save {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: #1688ff;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .success-container {
       display: none;
       background: #ffffff;
@@ -621,6 +823,23 @@
           <div class="card-title">3. Coaching Profile (Visible to Students)</div>
         </div>
 
+        <div class="avatar-picker-row">
+          <div class="avatar-circle-preview" id="avatarPreviewBox">👤</div>
+          <div class="avatar-picker-info">
+            <div class="avatar-picker-title">Profile Photo (Optional)</div>
+            <div class="avatar-picker-sub">Square/circle crop • Compressed automatically</div>
+            <div class="avatar-btn-group">
+              <button type="button" class="btn-avatar-pick" onclick="document.getElementById('inpAvatarFile').click()">
+                Choose &amp; Crop Photo
+              </button>
+              <button type="button" id="btnRemoveAvatar" class="btn-avatar-remove" onclick="clearSelectedAvatar()">
+                Remove
+              </button>
+            </div>
+            <input type="file" id="inpAvatarFile" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="onAvatarFilePicked(event)" />
+          </div>
+        </div>
+
         <div class="field-group">
           <label class="field-label" for="inpExpertise">Expertise &amp; Specializations</label>
           <div class="input-box">
@@ -695,6 +914,27 @@
 
   </main>
 
+  <!-- CIRCULAR IMAGE CROPPER MODAL -->
+  <div id="cropModal" class="crop-modal-backdrop" aria-hidden="true">
+    <div class="crop-modal-card">
+      <div class="crop-modal-title">Adjust Profile Photo</div>
+      <div class="crop-modal-sub">Drag to reposition inside the circle</div>
+      <div class="crop-stage-wrap" id="cropStageWrap">
+        <canvas id="cropCanvas" width="240" height="240"></canvas>
+      </div>
+      <div class="crop-toolbar">
+        <button type="button" class="crop-tool-btn" onclick="adjustCropZoom(-0.15)">-</button>
+        <span class="crop-zoom-label" id="cropZoomLabel">1.0×</span>
+        <button type="button" class="crop-tool-btn" onclick="adjustCropZoom(0.15)">+</button>
+        <button type="button" class="crop-tool-btn" onclick="rotateCropImage()">Rotate</button>
+      </div>
+      <div class="crop-footer">
+        <button type="button" class="btn-crop-cancel" onclick="closeCropModal()">Cancel</button>
+        <button type="button" class="btn-crop-save" onclick="saveCroppedAvatar()">Save Photo</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Production Supabase Project (matches DC-sports-portal/index.html)
     const SUPABASE_URL = 'https://gvcgtmqiqypaleetqahu.supabase.co';
@@ -703,6 +943,20 @@
 
     let allAcademies = [];
     let selectedAcademyId = '';
+    let pendingAvatarBase64 = '';
+    let pendingAvatarMime = 'image/jpeg';
+
+    // Cropper state
+    const CROP_SIZE = 240;
+    let cropImg = null;
+    let cropScale = 1;
+    let cropBaseScale = 1;
+    let cropRotation = 0; // degrees: 0, 90, 180, 270
+    let cropOffsetX = 0;
+    let cropOffsetY = 0;
+    let isDraggingCrop = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
 
     document.addEventListener('DOMContentLoaded', async () => {
       await loadAcademies();
@@ -780,6 +1034,141 @@
       }
     }
 
+    // --- Circular Image Picker & Cropper ---
+    function onAvatarFilePicked(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        showAlert('Please choose a JPEG, PNG, or WEBP image.', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          cropImg = img;
+          cropRotation = 0;
+          cropScale = 1;
+          cropBaseScale = Math.max(CROP_SIZE / img.width, CROP_SIZE / img.height);
+          cropOffsetX = 0;
+          cropOffsetY = 0;
+          document.getElementById('cropZoomLabel').textContent = '1.0×';
+          document.getElementById('cropModal').classList.add('open');
+          drawCropCanvas();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawCropCanvas() {
+      if (!cropImg) return;
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, CROP_SIZE, CROP_SIZE);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, CROP_SIZE, CROP_SIZE);
+
+      ctx.save();
+      ctx.translate(CROP_SIZE / 2 + cropOffsetX, CROP_SIZE / 2 + cropOffsetY);
+      ctx.rotate((cropRotation * Math.PI) / 180);
+      const totalScale = cropBaseScale * cropScale;
+      ctx.scale(totalScale, totalScale);
+      ctx.drawImage(cropImg, -cropImg.width / 2, -cropImg.height / 2);
+      ctx.restore();
+    }
+
+    function adjustCropZoom(delta) {
+      cropScale = Math.min(3, Math.max(0.8, Number((cropScale + delta).toFixed(2))));
+      document.getElementById('cropZoomLabel').textContent = `${cropScale.toFixed(1)}×`;
+      drawCropCanvas();
+    }
+
+    function rotateCropImage() {
+      cropRotation = (cropRotation + 90) % 360;
+      drawCropCanvas();
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.remove('open');
+      document.getElementById('inpAvatarFile').value = '';
+    }
+
+    function saveCroppedAvatar() {
+      if (!cropImg) return;
+      const OUTPUT_SIZE = 400;
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = OUTPUT_SIZE;
+      outCanvas.height = OUTPUT_SIZE;
+      const ctx = outCanvas.getContext('2d');
+
+      const ratio = OUTPUT_SIZE / CROP_SIZE;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
+      ctx.save();
+      ctx.translate(OUTPUT_SIZE / 2 + cropOffsetX * ratio, OUTPUT_SIZE / 2 + cropOffsetY * ratio);
+      ctx.rotate((cropRotation * Math.PI) / 180);
+      const totalScale = cropBaseScale * cropScale * ratio;
+      ctx.scale(totalScale, totalScale);
+      ctx.drawImage(cropImg, -cropImg.width / 2, -cropImg.height / 2);
+      ctx.restore();
+
+      // Compress JPEG <= 250 KB
+      let quality = 0.84;
+      let dataUrl = outCanvas.toDataURL('image/jpeg', quality);
+      while (dataUrl.length * 0.75 > 240 * 1024 && quality > 0.35) {
+        quality -= 0.1;
+        dataUrl = outCanvas.toDataURL('image/jpeg', quality);
+      }
+
+      pendingAvatarBase64 = dataUrl.split(',')[1] || '';
+      pendingAvatarMime = 'image/jpeg';
+
+      document.getElementById('avatarPreviewBox').innerHTML = `<img src="${dataUrl}" alt="Coach Avatar" />`;
+      document.getElementById('btnRemoveAvatar').style.display = 'inline-block';
+      closeCropModal();
+    }
+
+    function clearSelectedAvatar() {
+      pendingAvatarBase64 = '';
+      document.getElementById('avatarPreviewBox').innerHTML = '👤';
+      document.getElementById('btnRemoveAvatar').style.display = 'none';
+      document.getElementById('inpAvatarFile').value = '';
+    }
+
+    (function bindCropDrag() {
+      const stage = document.getElementById('cropStageWrap');
+      if (!stage) return;
+      const getPos = (e) => {
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX, y: pt.clientY };
+      };
+      const start = (e) => {
+        isDraggingCrop = true;
+        const pos = getPos(e);
+        dragStartX = pos.x - cropOffsetX;
+        dragStartY = pos.y - cropOffsetY;
+      };
+      const move = (e) => {
+        if (!isDraggingCrop) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        cropOffsetX = pos.x - dragStartX;
+        cropOffsetY = pos.y - dragStartY;
+        drawCropCanvas();
+      };
+      const end = () => { isDraggingCrop = false; };
+
+      stage.addEventListener('mousedown', start);
+      window.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      stage.addEventListener('touchstart', start, { passive: false });
+      window.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+    })();
+
     async function handleCoachSubmit(e) {
       e.preventDefault();
       hideAlert();
@@ -823,21 +1212,49 @@
       btn.innerHTML = '<span class="spinner"></span> <span>Submitting Application...</span>';
 
       try {
-        const { data: rpcData, error: rpcErr } = await db.rpc('register_coach_public', {
-          p_name: name,
-          p_phone: phone,
-          p_email: email,
-          p_password: password,
-          p_academy_id: selectedAcademyId,
-          p_expertise: expertise || null,
-          p_bio: bio || null,
-          p_emergency_phone: emergencyPhone || null,
-          p_date_of_birth: dob || null,
-        });
+        if (pendingAvatarBase64) {
+          const resp = await fetch(`${SUPABASE_URL}/functions/v1/register-coach-public`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+            },
+            body: JSON.stringify({
+              p_name: name,
+              p_phone: phone,
+              p_email: email,
+              p_password: password,
+              p_academy_id: selectedAcademyId,
+              p_expertise: expertise || null,
+              p_bio: bio || null,
+              p_emergency_phone: emergencyPhone || null,
+              p_date_of_birth: dob || null,
+              avatarBase64: pendingAvatarBase64,
+              avatarMimeType: pendingAvatarMime,
+            }),
+          });
+          const edgeData = await resp.json();
+          if (!resp.ok || !edgeData || edgeData.success === false) {
+            throw new Error((edgeData && edgeData.error) || 'Could not submit application.');
+          }
+        } else {
+          const { data: rpcData, error: rpcErr } = await db.rpc('register_coach_public', {
+            p_name: name,
+            p_phone: phone,
+            p_email: email,
+            p_password: password,
+            p_academy_id: selectedAcademyId,
+            p_expertise: expertise || null,
+            p_bio: bio || null,
+            p_emergency_phone: emergencyPhone || null,
+            p_date_of_birth: dob || null,
+          });
 
-        if (rpcErr) throw rpcErr;
-        if (!rpcData || rpcData.success === false) {
-          throw new Error((rpcData && rpcData.error) || 'Could not submit application.');
+          if (rpcErr) throw rpcErr;
+          if (!rpcData || rpcData.success === false) {
+            throw new Error((rpcData && rpcData.error) || 'Could not submit application.');
+          }
         }
 
         if (window.confetti) {
