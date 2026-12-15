@@ -397,11 +397,28 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 14px;
-      padding: 12px;
+      margin-bottom: 16px;
+      padding: 12px 14px;
       border-radius: 14px;
-      border: 1px dashed var(--slate-300);
+      border: 1px solid var(--slate-200);
       background: var(--slate-50);
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    .char-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--slate-400);
     }
 
     .avatar-circle-preview {
@@ -827,10 +844,10 @@
           <div class="avatar-circle-preview" id="avatarPreviewBox">👤</div>
           <div class="avatar-picker-info">
             <div class="avatar-picker-title">Profile Photo (Optional)</div>
-            <div class="avatar-picker-sub">Square/circle crop • Compressed automatically</div>
+            <div class="avatar-picker-sub">JPG, PNG or WEBP</div>
             <div class="avatar-btn-group">
-              <button type="button" class="btn-avatar-pick" onclick="document.getElementById('inpAvatarFile').click()">
-                Choose &amp; Crop Photo
+              <button type="button" id="btnPickAvatar" class="btn-avatar-pick" onclick="document.getElementById('inpAvatarFile').click()">
+                Upload Photo
               </button>
               <button type="button" id="btnRemoveAvatar" class="btn-avatar-remove" onclick="clearSelectedAvatar()">
                 Remove
@@ -841,7 +858,10 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="inpExpertise">Expertise &amp; Specializations</label>
+          <div class="label-row">
+            <label class="field-label" for="inpExpertise">Expertise &amp; Specializations</label>
+            <span class="char-count" id="expertiseCount">0/150</span>
+          </div>
           <div class="input-box">
             <input
               type="text"
@@ -851,20 +871,23 @@
               oninput="renderExpertisePreview()"
             />
           </div>
-          <div class="helper-text">Separate multiple skills with commas (max 150 characters).</div>
+          <div class="helper-text">Separate multiple skills with commas.</div>
           <div class="tags-preview" id="expertisePreview"></div>
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="inpBio">Short Bio &amp; Coaching Experience</label>
+          <div class="label-row">
+            <label class="field-label" for="inpBio">Short Bio &amp; Coaching Experience</label>
+            <span class="char-count" id="bioCount">0/500</span>
+          </div>
           <div class="textarea-box">
             <textarea
               id="inpBio"
               maxlength="500"
               placeholder="Share your coaching certifications, playing background, and experience..."
+              oninput="updateBioCount()"
             ></textarea>
           </div>
-          <div class="helper-text">Max 500 characters.</div>
         </div>
       </section>
 
@@ -907,7 +930,6 @@
 
     <footer>
       <p>
-        Looking for Student Admission? <a href="index.html">Apply as a Student</a><br />
         &copy; 2026 DC Sports Academy &bull; <a href="https://rishabjuyal.github.io/DC-sports-privacy-policy/" target="_blank">Privacy Policy</a>
       </p>
     </footer>
@@ -1006,6 +1028,7 @@
 
     function renderExpertisePreview() {
       const raw = document.getElementById('inpExpertise').value || '';
+      document.getElementById('expertiseCount').textContent = `${raw.length}/150`;
       const container = document.getElementById('expertisePreview');
       const tags = raw
         .split(',')
@@ -1020,6 +1043,11 @@
         span.textContent = tag;
         container.appendChild(span);
       });
+    }
+
+    function updateBioCount() {
+      const val = document.getElementById('inpBio').value || '';
+      document.getElementById('bioCount').textContent = `${val.length}/500`;
     }
 
     function togglePassword() {
@@ -1149,6 +1177,7 @@
       pendingAvatarMime = 'image/jpeg';
 
       document.getElementById('avatarPreviewBox').innerHTML = `<img src="${dataUrl}" alt="Coach Avatar" />`;
+      document.getElementById('btnPickAvatar').textContent = 'Change Photo';
       document.getElementById('btnRemoveAvatar').style.display = 'inline-block';
       closeCropModal();
     }
@@ -1156,6 +1185,7 @@
     function clearSelectedAvatar() {
       pendingAvatarBase64 = '';
       document.getElementById('avatarPreviewBox').innerHTML = '👤';
+      document.getElementById('btnPickAvatar').textContent = 'Upload Photo';
       document.getElementById('btnRemoveAvatar').style.display = 'none';
       document.getElementById('inpAvatarFile').value = '';
     }
