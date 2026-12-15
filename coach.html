@@ -570,6 +570,21 @@
         </div>
 
         <div class="field-group">
+          <label class="field-label" for="inpEmergencyPhone">Emergency Contact Number</label>
+          <div class="input-box">
+            <span class="prefix">+91</span>
+            <input type="tel" id="inpEmergencyPhone" placeholder="Optional 10-digit emergency number" pattern="[0-9]{10}" maxlength="10" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpDob">Date of Birth</label>
+          <div class="input-box">
+            <input type="date" id="inpDob" />
+          </div>
+        </div>
+
+        <div class="field-group">
           <label class="field-label" for="inpEmail">Email Address <span class="req">*</span></label>
           <div class="input-box">
             <input type="email" id="inpEmail" placeholder="coach@example.com" required />
@@ -613,11 +628,12 @@
             <input
               type="text"
               id="inpExpertise"
+              maxlength="150"
               placeholder="e.g. Batting Technique, Fast Bowling, Fitness"
               oninput="renderExpertisePreview()"
             />
           </div>
-          <div class="helper-text">Separate multiple skills with commas.</div>
+          <div class="helper-text">Separate multiple skills with commas (max 150 characters).</div>
           <div class="tags-preview" id="expertisePreview"></div>
         </div>
 
@@ -626,11 +642,11 @@
           <div class="textarea-box">
             <textarea
               id="inpBio"
-              maxlength="400"
+              maxlength="500"
               placeholder="Share your coaching certifications, playing background, and experience..."
             ></textarea>
           </div>
-          <div class="helper-text">Max 400 characters.</div>
+          <div class="helper-text">Max 500 characters.</div>
         </div>
       </section>
 
@@ -772,6 +788,8 @@
       const btn = document.getElementById('btnSubmitForm');
       const name = document.getElementById('inpName').value.trim();
       const phone = document.getElementById('inpPhone').value.trim();
+      const emergencyPhone = document.getElementById('inpEmergencyPhone').value.trim();
+      const dob = document.getElementById('inpDob').value.trim();
       const email = document.getElementById('inpEmail').value.trim().toLowerCase();
       const password = document.getElementById('inpPassword').value;
       const expertise = document.getElementById('inpExpertise').value.trim();
@@ -783,6 +801,10 @@
       }
       if (!/^[0-9]{10}$/.test(phone)) {
         showAlert('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+      }
+      if (emergencyPhone && !/^[0-9]{10}$/.test(emergencyPhone)) {
+        showAlert('Please enter a valid 10-digit emergency contact number.', 'error');
         return;
       }
       if (!email || !email.includes('@')) {
@@ -810,6 +832,8 @@
           p_academy_id: selectedAcademyId,
           p_expertise: expertise || null,
           p_bio: bio || null,
+          p_emergency_phone: emergencyPhone || null,
+          p_date_of_birth: dob || null,
         });
 
         if (rpcErr) throw rpcErr;
