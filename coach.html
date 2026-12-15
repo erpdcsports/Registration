@@ -1051,9 +1051,9 @@
           cropImg = img;
           cropRotation = 0;
           cropScale = 1;
-          cropBaseScale = Math.max(CROP_SIZE / img.width, CROP_SIZE / img.height);
           cropOffsetX = 0;
           cropOffsetY = 0;
+          updateCropBaseScale();
           document.getElementById('cropZoomLabel').textContent = '1.0×';
           document.getElementById('cropModal').classList.add('open');
           drawCropCanvas();
@@ -1063,8 +1063,29 @@
       reader.readAsDataURL(file);
     }
 
+    function updateCropBaseScale() {
+      if (!cropImg) return;
+      const isSwapped = cropRotation % 180 !== 0;
+      const effW = isSwapped ? cropImg.height : cropImg.width;
+      const effH = isSwapped ? cropImg.width : cropImg.height;
+      cropBaseScale = Math.max(CROP_SIZE / effW, CROP_SIZE / effH);
+    }
+
+    function clampCropOffsets() {
+      if (!cropImg) return;
+      const isSwapped = cropRotation % 180 !== 0;
+      const effW = isSwapped ? cropImg.height : cropImg.width;
+      const effH = isSwapped ? cropImg.width : cropImg.height;
+      const totalScale = cropBaseScale * cropScale;
+      const maxX = Math.max(0, (effW * totalScale - CROP_SIZE) / 2);
+      const maxY = Math.max(0, (effH * totalScale - CROP_SIZE) / 2);
+      cropOffsetX = Math.min(maxX, Math.max(-maxX, cropOffsetX));
+      cropOffsetY = Math.min(maxY, Math.max(-maxY, cropOffsetY));
+    }
+
     function drawCropCanvas() {
       if (!cropImg) return;
+      clampCropOffsets();
       const canvas = document.getElementById('cropCanvas');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, CROP_SIZE, CROP_SIZE);
@@ -1081,13 +1102,14 @@
     }
 
     function adjustCropZoom(delta) {
-      cropScale = Math.min(3, Math.max(0.8, Number((cropScale + delta).toFixed(2))));
+      cropScale = Math.min(3, Math.max(1, Number((cropScale + delta).toFixed(2))));
       document.getElementById('cropZoomLabel').textContent = `${cropScale.toFixed(1)}×`;
       drawCropCanvas();
     }
 
     function rotateCropImage() {
       cropRotation = (cropRotation + 90) % 360;
+      updateCropBaseScale();
       drawCropCanvas();
     }
 
