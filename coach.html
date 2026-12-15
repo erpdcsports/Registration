@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coach Registration | DC Sports Academy</title>
+  <meta name="description" content="Apply as a Coach at DC Sports Academy — submit your profile, expertise, and preferred branch for admin approval." />
+
+  <!-- Fonts (DM Sans - Official DC Sports App Font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400;1,9..40,500&display=swap" rel="stylesheet" />
+
+  <!-- Supabase & Confetti CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0A1E3C;
+      --blue-600: #2563eb;
+      --blue-50: #eff6ff;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-800: #92400e;
+      --amber-50: #fffbeb;
+      --rose-500: #ef4444;
+      --rose-50: #fef2f2;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: var(--slate-900);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 0 40px;
+    }
+
+    .app-header {
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--slate-900);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald-600);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-header-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      border: 1px solid #bfdbfe;
+      padding: 7px 11px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+
+    .btn-header-app {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--primary);
+      padding: 7px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .main-wrap {
+      width: 100%;
+      max-width: 520px;
+      padding: 16px;
+    }
+
+    .hero-brand-section {
+      text-align: center;
+      padding: 10px 0 12px;
+    }
+
+    .hero-logo-main {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin: 0 auto 8px;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(10, 30, 60, 0.12));
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      color: var(--emerald-700);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-brand-tagline {
+      font-size: 12.5px;
+      color: var(--slate-500);
+      font-weight: 500;
+      margin-top: 3px;
+    }
+
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .alert-banner.error {
+      background: var(--rose-50);
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-banner.info {
+      background: var(--blue-50);
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .app-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .card-icon-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: var(--rose-500);
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 0 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input-box:focus-within {
+      border-color: var(--emerald-600);
+      background: #ffffff;
+    }
+
+    .input-box .prefix {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-500);
+      margin-right: 8px;
+      padding-right: 8px;
+      border-right: 1px solid var(--slate-200);
+    }
+
+    .input-box input,
+    .textarea-box textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--slate-900);
+    }
+
+    .input-box input {
+      height: 44px;
+    }
+
+    .textarea-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .textarea-box:focus-within {
+      border-color: var(--emerald-600);
+      background: #ffffff;
+    }
+
+    .textarea-box textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .toggle-pass-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .branch-chip {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .branch-chip.active {
+      background: var(--emerald-600);
+      border-color: var(--emerald-600);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
+    }
+
+    .tags-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-pill {
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      color: var(--emerald-700);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: var(--slate-400);
+      margin-top: 5px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      height: 50px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .success-container {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 22px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .success-icon-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      background: var(--emerald-100);
+      color: var(--emerald-600);
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .success-container h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+    }
+
+    .success-container p {
+      font-size: 13px;
+      color: var(--slate-500);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .pending-pill {
+      display: inline-block;
+      background: var(--amber-50);
+      border: 1px solid #fde68a;
+      color: var(--amber-800);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .success-info-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .success-info-box .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .success-info-box .info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .success-info-box .info-row span {
+      color: var(--slate-500);
+    }
+
+    .success-info-box .info-row strong {
+      color: var(--slate-900);
+      text-align: right;
+    }
+
+    .btn-download-app {
+      background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
+      color: #ffffff;
+      text-decoration: none;
+      height: 46px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--slate-400);
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+
+    footer a {
+      color: var(--blue-600);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand-group">
+      <img src="logo.png" alt="DC Sports Logo" class="brand-logo-img" />
+      <div>
+        <div class="brand-title">DC SPORTS</div>
+        <div class="brand-sub">Coach Onboarding</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="index.html" class="btn-header-link">Student Form</a>
+      <a href="https://play.google.com/store/apps/details?id=com.rishabj21.dcsportsacademy" target="_blank" class="btn-header-app">
+        <span>📲</span> Get App
+      </a>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <div class="hero-brand-section">
+      <img src="logo.png" alt="DC Sports Academy" class="hero-logo-main" />
+      <div class="hero-badge">🛡️ Coach Application</div>
+      <h1 class="hero-brand-title">Join as a Coach</h1>
+      <p class="hero-brand-tagline">Apply to coach at DC Sports Academy. Your account activates after admin review.</p>
+    </div>
+
+    <div id="alertBox" class="alert-banner"></div>
+
+    <form id="coachForm" onsubmit="handleCoachSubmit(event)">
+
+      <!-- SECTION 1: COACH DETAILS -->
+      <section class="app-card" style="margin-bottom: 12px;">
+        <div class="card-header">
+          <div class="card-icon-badge" style="background: var(--emerald-50); color: var(--emerald-600);">👤</div>
+          <div class="card-title">1. Coach Details</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpName">Full Name <span class="req">*</span></label>
+          <div class="input-box">
+            <input type="text" id="inpName" placeholder="e.g. Coach Vikram Rathore" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpPhone">Mobile Number <span class="req">*</span></label>
+          <div class="input-box">
+            <span class="prefix">+91</span>
+            <input type="tel" id="inpPhone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpEmail">Email Address <span class="req">*</span></label>
+          <div class="input-box">
+            <input type="email" id="inpEmail" placeholder="coach@example.com" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpPassword">Create Login Password <span class="req">*</span></label>
+          <div class="input-box">
+            <input type="password" id="inpPassword" placeholder="Minimum 6 characters" minlength="6" required />
+            <button type="button" class="toggle-pass-btn" onclick="togglePassword()">Show</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ACADEMY BRANCH -->
+      <section class="app-card" style="margin-bottom: 12px;">
+        <div class="card-header">
+          <div class="card-icon-badge" style="background: var(--blue-50); color: var(--blue-600);">🏛️</div>
+          <div class="card-title">2. Preferred Academy Branch</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Select Academy Branch <span class="req">*</span></label>
+          <div class="chip-group" id="academyChipContainer">
+            <div style="font-size: 12px; color: var(--slate-400);">Loading branches...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: COACHING PROFILE -->
+      <section class="app-card" style="margin-bottom: 12px;">
+        <div class="card-header">
+          <div class="card-icon-badge" style="background: #faf5ff; color: #7c3aed;">🏅</div>
+          <div class="card-title">3. Coaching Profile (Visible to Students)</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpExpertise">Expertise &amp; Specializations</label>
+          <div class="input-box">
+            <input
+              type="text"
+              id="inpExpertise"
+              placeholder="e.g. Batting Technique, Fast Bowling, Fitness"
+              oninput="renderExpertisePreview()"
+            />
+          </div>
+          <div class="helper-text">Separate multiple skills with commas.</div>
+          <div class="tags-preview" id="expertisePreview"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="inpBio">Short Bio &amp; Coaching Experience</label>
+          <div class="textarea-box">
+            <textarea
+              id="inpBio"
+              maxlength="400"
+              placeholder="Share your coaching certifications, playing background, and experience..."
+            ></textarea>
+          </div>
+          <div class="helper-text">Max 400 characters.</div>
+        </div>
+      </section>
+
+      <button type="submit" id="btnSubmitForm" class="btn-submit">
+        <span>Submit Coach Application</span>
+      </button>
+
+    </form>
+
+    <!-- SUCCESS SCREEN -->
+    <div id="successBox" class="success-container">
+      <div class="success-icon-badge">✓</div>
+      <div class="pending-pill">⏳ Pending Admin Approval</div>
+      <h2>Application Submitted!</h2>
+      <p>Thank you for applying to coach at DC Sports Academy. Our admin or branch manager will review and activate your account shortly.</p>
+
+      <div class="success-info-box">
+        <div class="info-row">
+          <span>Coach Name:</span>
+          <strong id="sucName">-</strong>
+        </div>
+        <div class="info-row">
+          <span>Mobile Number:</span>
+          <strong id="sucPhone">-</strong>
+        </div>
+        <div class="info-row">
+          <span>Email Address:</span>
+          <strong id="sucEmail">-</strong>
+        </div>
+        <div class="info-row">
+          <span>Selected Branch:</span>
+          <strong id="sucBranch">-</strong>
+        </div>
+      </div>
+
+      <a href="https://play.google.com/store/apps/details?id=com.rishabj21.dcsportsacademy" target="_blank" class="btn-download-app">
+        <span>📲 Download DC Sports Mobile App</span>
+      </a>
+    </div>
+
+    <footer>
+      <p>
+        Looking for Student Admission? <a href="index.html">Apply as a Student</a><br />
+        &copy; 2026 DC Sports Academy &bull; <a href="https://rishabjuyal.github.io/DC-sports-privacy-policy/" target="_blank">Privacy Policy</a>
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // Production Supabase Project (matches DC-sports-portal/index.html)
+    const SUPABASE_URL = 'https://gvcgtmqiqypaleetqahu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_RKjU6rRx5UPuxzuW0uEa0g_r_iHFEW5';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allAcademies = [];
+    let selectedAcademyId = '';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadAcademies();
+    });
+
+    async function loadAcademies() {
+      const container = document.getElementById('academyChipContainer');
+      try {
+        const { data, error } = await db
+          .from('academies')
+          .select('id, name, address, code')
+          .eq('active', true)
+          .order('name');
+
+        if (error) throw error;
+        allAcademies = data || [];
+
+        if (allAcademies.length === 0) {
+          container.innerHTML = '<div style="font-size: 12px; color: var(--slate-400);">No active branches found.</div>';
+          return;
+        }
+
+        selectedAcademyId = allAcademies[0].id;
+        renderAcademyChips();
+      } catch (err) {
+        console.error('Failed to load academies:', err);
+        container.innerHTML = '<div style="font-size: 12px; color: var(--rose-500);">Failed to load branches. Please refresh.</div>';
+      }
+    }
+
+    function renderAcademyChips() {
+      const container = document.getElementById('academyChipContainer');
+      container.innerHTML = '';
+
+      allAcademies.forEach((acad) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `branch-chip ${acad.id === selectedAcademyId ? 'active' : ''}`;
+        btn.textContent = acad.name;
+        btn.onclick = () => {
+          selectedAcademyId = acad.id;
+          renderAcademyChips();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderExpertisePreview() {
+      const raw = document.getElementById('inpExpertise').value || '';
+      const container = document.getElementById('expertisePreview');
+      const tags = raw
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .slice(0, 8);
+
+      container.innerHTML = '';
+      tags.forEach((tag) => {
+        const span = document.createElement('span');
+        span.className = 'tag-pill';
+        span.textContent = tag;
+        container.appendChild(span);
+      });
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('inpPassword');
+      const btn = document.querySelector('.toggle-pass-btn');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    async function handleCoachSubmit(e) {
+      e.preventDefault();
+      hideAlert();
+
+      const btn = document.getElementById('btnSubmitForm');
+      const name = document.getElementById('inpName').value.trim();
+      const phone = document.getElementById('inpPhone').value.trim();
+      const email = document.getElementById('inpEmail').value.trim().toLowerCase();
+      const password = document.getElementById('inpPassword').value;
+      const expertise = document.getElementById('inpExpertise').value.trim();
+      const bio = document.getElementById('inpBio').value.trim();
+
+      if (!name || name.length < 2) {
+        showAlert('Please enter your full name.', 'error');
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        showAlert('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+      }
+      if (!email || !email.includes('@')) {
+        showAlert('Please enter a valid email address.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showAlert('Password must be at least 6 characters.', 'error');
+        return;
+      }
+      if (!selectedAcademyId) {
+        showAlert('Please select an academy branch.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> <span>Submitting Application...</span>';
+
+      try {
+        const { data: rpcData, error: rpcErr } = await db.rpc('register_coach_public', {
+          p_name: name,
+          p_phone: phone,
+          p_email: email,
+          p_password: password,
+          p_academy_id: selectedAcademyId,
+          p_expertise: expertise || null,
+          p_bio: bio || null,
+        });
+
+        if (rpcErr) throw rpcErr;
+        if (!rpcData || rpcData.success === false) {
+          throw new Error((rpcData && rpcData.error) || 'Could not submit application.');
+        }
+
+        if (window.confetti) {
+          window.confetti({ particleCount: 110, spread: 70, origin: { y: 0.6 } });
+        }
+
+        const branch = allAcademies.find((a) => a.id === selectedAcademyId);
+        document.getElementById('coachForm').style.display = 'none';
+        document.getElementById('successBox').style.display = 'block';
+        document.getElementById('sucName').textContent = name;
+        document.getElementById('sucPhone').textContent = `+91 ${phone}`;
+        document.getElementById('sucEmail').textContent = email;
+        document.getElementById('sucBranch').textContent = branch ? branch.name : 'DC Sports Academy';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showAlert(err.message || 'Coach registration failed. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Submit Coach Application</span>';
+      }
+    }
+
+    function showAlert(msg, type) {
+      const box = document.getElementById('alertBox');
+      box.className = `alert-banner ${type}`;
+      box.textContent = msg;
+      box.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBox').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
