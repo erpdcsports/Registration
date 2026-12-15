@@ -775,7 +775,7 @@
         <div class="field-group">
           <label class="field-label" for="inpName">Full Name <span class="req">*</span></label>
           <div class="input-box">
-            <input type="text" id="inpName" placeholder="e.g. Coach Vikram Rathore" required />
+            <input type="text" id="inpName" placeholder="Enter full name" required />
           </div>
         </div>
 
@@ -783,7 +783,7 @@
           <label class="field-label" for="inpPhone">Mobile Number <span class="req">*</span></label>
           <div class="input-box">
             <span class="prefix">+91</span>
-            <input type="tel" id="inpPhone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
+            <input type="tel" id="inpPhone" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
           </div>
         </div>
 
@@ -791,7 +791,7 @@
           <label class="field-label" for="inpEmergencyPhone">Emergency Contact Number</label>
           <div class="input-box">
             <span class="prefix">+91</span>
-            <input type="tel" id="inpEmergencyPhone" placeholder="Optional 10-digit emergency number" pattern="[0-9]{10}" maxlength="10" />
+            <input type="tel" id="inpEmergencyPhone" placeholder="Enter 10-digit emergency number" pattern="[0-9]{10}" maxlength="10" />
           </div>
         </div>
 
@@ -805,7 +805,7 @@
         <div class="field-group">
           <label class="field-label" for="inpEmail">Email Address <span class="req">*</span></label>
           <div class="input-box">
-            <input type="email" id="inpEmail" placeholder="coach@example.com" required />
+            <input type="email" id="inpEmail" placeholder="Enter email address" required />
           </div>
         </div>
 
@@ -867,7 +867,7 @@
               type="text"
               id="inpExpertise"
               maxlength="150"
-              placeholder="e.g. Batting Technique, Fast Bowling, Fitness"
+              placeholder="Enter your coaching specializations"
               oninput="renderExpertisePreview()"
             />
           </div>
@@ -884,7 +884,7 @@
             <textarea
               id="inpBio"
               maxlength="500"
-              placeholder="Share your coaching certifications, playing background, and experience..."
+              placeholder="Write about your coaching experience and certifications"
               oninput="updateBioCount()"
             ></textarea>
           </div>
