@@ -676,7 +676,7 @@
 
     <div id="alertBox" class="alert-banner"></div>
 
-    <form id="admissionForm" onsubmit="handleRegistrationSubmit(event)">
+    <form id="admissionForm" novalidate onsubmit="handleRegistrationSubmit(event)">
 
       <!-- SECTION 1: STUDENT DETAILS -->
       <section class="app-card" style="margin-bottom: 12px;">
@@ -697,7 +697,7 @@
             <label class="field-label">Mobile Number <span class="req">*</span></label>
             <div class="input-box">
               <span class="prefix">+91</span>
-              <input type="tel" id="inpPhone" placeholder="9876543210" required pattern="[0-9]{10}" maxlength="10" />
+              <input type="tel" id="inpPhone" placeholder="9876543210" required pattern="[0-9]{10}" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
             </div>
           </div>
           <div class="field-group">
@@ -708,15 +708,23 @@
           </div>
         </div>
 
-        <div class="field-group">
-          <label class="field-label">Set Login Password <span class="req">*</span></label>
-          <div class="input-box">
-            <input type="password" id="inpPassword" placeholder="Minimum 6 characters" required minlength="6" />
-            <button type="button" class="btn-toggle-eye" onclick="togglePassVisibility()">SHOW</button>
+        <div class="row-two">
+          <div class="field-group">
+            <label class="field-label">Email <span style="font-weight: 500; color: var(--slate-400);">(Optional)</span></label>
+            <div class="input-box">
+              <input type="email" id="inpEmail" placeholder="Enter email ID" autocomplete="email" />
+            </div>
           </div>
-          <div style="font-size: 10px; color: var(--slate-400); margin-top: 3px;">
-            Use this password with your mobile number to sign in on the app.
+          <div class="field-group">
+            <label class="field-label">Set Login Password <span class="req">*</span></label>
+            <div class="input-box">
+              <input type="password" id="inpPassword" placeholder="Minimum 6 characters" required minlength="6" />
+              <button type="button" class="btn-toggle-eye" onclick="togglePassVisibility()">SHOW</button>
+            </div>
           </div>
+        </div>
+        <div style="font-size: 10px; color: var(--slate-400); margin-top: 3px;">
+          Use this password with your mobile number to sign in on the app.
         </div>
       </section>
 
@@ -738,7 +746,7 @@
             <label class="field-label">Emergency Mobile</label>
             <div class="input-box">
               <span class="prefix">+91</span>
-              <input type="tel" id="inpEmergencyPhone" placeholder="Optional" pattern="[0-9]{10}" maxlength="10" />
+              <input type="tel" id="inpEmergencyPhone" placeholder="Optional" pattern="[0-9]{10}" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
             </div>
           </div>
         </div>
@@ -957,6 +965,64 @@
       renderBatches();
     }
 
+    const SPORT_KEY_EMOJI = {
+      cricket: '🏏',
+      badminton: '🏸',
+      football: '⚽',
+      basketball: '🏀',
+      archery: '🏹',
+      swimming: '🏊',
+      tennis: '🎾',
+      'table-tennis': '🏓',
+      volleyball: '🏐',
+      boxing: '🥊',
+      karate: '🥋',
+      skating: '⛸️',
+      fitness: '🏋️',
+      yoga: '🧘',
+      cycling: '🚴',
+      running: '🏃',
+      golf: '⛳',
+      baseball: '⚾',
+      rugby: '🏉',
+      trophy: '🏆',
+      medal: '🏅',
+    };
+
+    function resolveSportEmoji(icon, sportName) {
+      const clean = String(icon || '').trim();
+      const lower = clean.toLowerCase();
+      if (lower.startsWith('sport:')) {
+        const key = lower.slice(6).trim().replace(/_/g, '-');
+        if (SPORT_KEY_EMOJI[key]) return SPORT_KEY_EMOJI[key];
+      }
+      const normalized = lower.replace(/_/g, '-');
+      if (SPORT_KEY_EMOJI[normalized]) return SPORT_KEY_EMOJI[normalized];
+      if (clean && !lower.startsWith('sport:')) return clean;
+
+      const name = String(sportName || '').toLowerCase();
+      if (name.includes('cricket')) return '🏏';
+      if (name.includes('badminton') || name.includes('shuttle')) return '🏸';
+      if (name.includes('football') || name.includes('soccer') || name.includes('futsal')) return '⚽';
+      if (name.includes('basketball')) return '🏀';
+      if (name.includes('archery')) return '🏹';
+      if (name.includes('swim')) return '🏊';
+      if (name.includes('table tennis') || name.includes('ping pong')) return '🏓';
+      if (name.includes('tennis')) return '🎾';
+      if (name.includes('volleyball')) return '🏐';
+      if (name.includes('boxing')) return '🥊';
+      if (name.includes('karate') || name.includes('taekwondo') || name.includes('martial') || name.includes('judo')) return '🥋';
+      if (name.includes('skat')) return '⛸️';
+      if (name.includes('gym') || name.includes('weight') || name.includes('fitness')) return '🏋️';
+      if (name.includes('yoga')) return '🧘';
+      if (name.includes('cycl')) return '🚴';
+      if (name.includes('run') || name.includes('athletic') || name.includes('sprint')) return '🏃';
+      if (name.includes('golf')) return '⛳';
+      if (name.includes('baseball')) return '⚾';
+      if (name.includes('rugby')) return '🏉';
+      return '🏅';
+    }
+
     // 3. Render Sport Horizontal Pills
     function renderSports() {
       const sec = document.getElementById('sportSection');
@@ -981,7 +1047,8 @@
         const pill = document.createElement('button');
         pill.type = 'button';
         pill.className = 'sport-pill';
-        pill.innerHTML = `<span>${escapeHtml(sport.icon || '🏅')}</span> <span>${escapeHtml(sport.name)}</span>`;
+        const sportEmoji = resolveSportEmoji(sport.icon, sport.name);
+        pill.innerHTML = `<span>${escapeHtml(sportEmoji)}</span> <span>${escapeHtml(sport.name)}</span>`;
         pill.onclick = () => selectSport(sport.id, pill);
         container.appendChild(pill);
       });
@@ -1245,10 +1312,31 @@
       const name = document.getElementById('inpName').value.trim();
       const phone = document.getElementById('inpPhone').value.trim().replace(/\D/g, '');
       const dob = document.getElementById('inpDob').value || null;
+      const email = document.getElementById('inpEmail').value.trim().toLowerCase();
       const password = document.getElementById('inpPassword').value.trim();
       const guardian = document.getElementById('inpGuardian').value.trim();
       const emergencyPhone = document.getElementById('inpEmergencyPhone').value.trim().replace(/\D/g, '');
 
+      if (!name || name.length < 2) {
+        showAlert('Please enter the student’s full name.', 'error');
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        showAlert('Please enter a valid 10-digit mobile number.', 'error');
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        showAlert('Please enter a valid email address (e.g., name@example.com), or leave it blank.', 'error');
+        return;
+      }
+      if (emergencyPhone && !/^[0-9]{10}$/.test(emergencyPhone)) {
+        showAlert('Please enter a valid 10-digit emergency contact number.', 'error');
+        return;
+      }
+      if (password.length < 6) {
+        showAlert('Password must be at least 6 characters long.', 'error');
+        return;
+      }
       if (!selectedAcademyId) {
         showAlert('Please select your preferred academy branch.', 'error');
         return;
@@ -1257,14 +1345,8 @@
         showAlert('Please select a training batch.', 'error');
         return;
       }
-      if (phone.length < 10) {
-        showAlert('Please enter a valid 10-digit mobile number.', 'error');
-        return;
-      }
-      if (password.length < 6) {
-        showAlert('Password must be at least 6 characters.', 'error');
-        return;
-      }
+
+      const resolvedEmail = email || `student_${phone}@dcsports.in`;
 
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> <span>Submitting Application...</span>';
@@ -1273,74 +1355,30 @@
       const sportId = (selectedBatch && selectedBatch.sport_id) ? selectedBatch.sport_id : selectedSportId;
 
       try {
-        let result = null;
+        // Call atomic register_student_public RPC (anon direct-table writes are locked down)
+        const { data: rpcData, error: rpcErr } = await db.rpc('register_student_public', {
+          p_name: name,
+          p_phone: phone,
+          p_email: resolvedEmail,
+          p_password: password,
+          p_academy_id: selectedAcademyId,
+          p_sport_id: sportId,
+          p_batch_id: selectedBatchId,
+          p_date_of_birth: dob,
+          p_emergency_contact: guardian,
+          p_emergency_phone: emergencyPhone || phone,
+          p_plan_duration_months: planDuration,
+          p_pack_id: selectedPackId || null
+        });
 
-        // Attempt 1: Call atomic register_student_public RPC
-        try {
-          const { data: rpcData, error: rpcErr } = await db.rpc('register_student_public', {
-            p_name: name,
-            p_phone: phone,
-            p_email: `student_${phone}@dcsports.in`,
-            p_password: password,
-            p_academy_id: selectedAcademyId,
-            p_sport_id: sportId,
-            p_batch_id: selectedBatchId,
-            p_date_of_birth: dob,
-            p_emergency_contact: guardian,
-            p_emergency_phone: emergencyPhone || phone,
-            p_plan_duration_months: planDuration,
-            p_pack_id: selectedPackId || null
-          });
-
-          if (!rpcErr && rpcData) {
-            result = rpcData;
-          }
-        } catch (ex) {
-          console.warn('RPC register_student_public error, using fallback:', ex);
+        if (rpcErr) {
+          throw new Error(rpcErr.message || 'Registration failed. Please try again.');
+        }
+        if (!rpcData || rpcData.success === false) {
+          throw new Error((rpcData && rpcData.error) || 'Registration failed. Please try again.');
         }
 
-        // Attempt 2: Direct fallback insert if RPC not deployed yet
-        if (!result || result.success === false) {
-          if (result && result.error && !result.error.includes('function') && !result.error.includes('does not exist')) {
-            throw new Error(result.error);
-          }
-
-          const { data: existing } = await db.from('users').select('id').eq('phone', phone).maybeSingle();
-          if (existing) {
-            throw new Error(`Mobile number "${phone}" is already registered. Please login on the mobile app.`);
-          }
-
-          const userId = `usr-stud-${Date.now()}`;
-          const { error: uErr } = await db.from('users').insert({
-            id: userId,
-            name: name,
-            email: `student_${phone}@dcsports.in`,
-            phone: phone,
-            role: 'student',
-            initial_password: password,
-            academy_id: selectedAcademyId,
-            date_of_birth: dob,
-            emergency_contact: guardian,
-            emergency_phone: emergencyPhone || phone,
-            active: true
-          });
-          if (uErr) throw uErr;
-
-          const reqId = `enreq-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
-          await db.from('enrollment_requests').insert({
-            id: reqId,
-            student_id: userId,
-            academy_id: selectedAcademyId,
-            sport_id: sportId,
-            batch_id: selectedBatchId,
-            plan_duration_months: planDuration,
-            pack_id: selectedPackId || null,
-            status: 'pending',
-            requested_at: new Date().toISOString()
-          });
-
-          result = { success: true, user_id: userId, name: name, phone: phone };
-        }
+        const result = rpcData;
 
         // Trigger confetti 🎉
         if (window.confetti) {

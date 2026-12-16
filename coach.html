@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Coach Registration | DC Sports Academy</title>
-  <meta name="description" content="Apply as a Coach at DC Sports Academy — submit your profile, expertise, and preferred branch for admin approval." />
+  <meta name="description"
+    content="Apply as a Coach at DC Sports Academy — submit your profile, expertise, and preferred branch for admin approval." />
 
   <!-- Fonts (DM Sans - Official DC Sports App Font) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400;1,9..40,500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400;1,9..40,500&display=swap"
+    rel="stylesheet" />
 
   <!-- Supabase & Confetti CDNs -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -731,10 +735,13 @@
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
   </style>
 </head>
+
 <body>
 
   <header class="app-header">
@@ -746,7 +753,8 @@
       </div>
     </div>
     <div class="header-actions">
-      <a href="https://play.google.com/store/apps/details?id=com.rishabj21.dcsportsacademy" target="_blank" class="btn-header-app">
+      <a href="https://play.google.com/store/apps/details?id=com.rishabj21.dcsportsacademy" target="_blank"
+        class="btn-header-app">
         <span>📲</span> Get App
       </a>
     </div>
@@ -763,7 +771,7 @@
 
     <div id="alertBox" class="alert-banner"></div>
 
-    <form id="coachForm" onsubmit="handleCoachSubmit(event)">
+    <form id="coachForm" novalidate onsubmit="handleCoachSubmit(event)">
 
       <!-- SECTION 1: COACH DETAILS -->
       <section class="app-card" style="margin-bottom: 12px;">
@@ -783,7 +791,8 @@
           <label class="field-label" for="inpPhone">Mobile Number <span class="req">*</span></label>
           <div class="input-box">
             <span class="prefix">+91</span>
-            <input type="tel" id="inpPhone" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required />
+            <input type="tel" id="inpPhone" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}"
+              maxlength="10" required oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
           </div>
         </div>
 
@@ -791,7 +800,8 @@
           <label class="field-label" for="inpEmergencyPhone">Emergency Contact Number</label>
           <div class="input-box">
             <span class="prefix">+91</span>
-            <input type="tel" id="inpEmergencyPhone" placeholder="Enter 10-digit emergency number" pattern="[0-9]{10}" maxlength="10" />
+            <input type="tel" id="inpEmergencyPhone" placeholder="Optional 10-digit number" pattern="[0-9]{10}"
+              maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
           </div>
         </div>
 
@@ -818,18 +828,23 @@
         </div>
       </section>
 
-      <!-- SECTION 2: ACADEMY BRANCH -->
+      <!-- SECTION 2: ACADEMY BRANCH & SPORTS -->
       <section class="app-card" style="margin-bottom: 12px;">
         <div class="card-header">
           <div class="card-icon-badge" style="background: var(--blue-50); color: var(--blue-600);">🏛️</div>
-          <div class="card-title">2. Preferred Academy Branch</div>
+          <div class="card-title">2. Academy Branch &amp; Sports <span class="req">*</span></div>
         </div>
 
         <div class="field-group">
-          <label class="field-label">Select Academy Branch <span class="req">*</span></label>
+          <label class="field-label">Preferred Branch <span class="req">*</span></label>
           <div class="chip-group" id="academyChipContainer">
             <div style="font-size: 12px; color: var(--slate-400);">Loading branches...</div>
           </div>
+        </div>
+
+        <div class="field-group" id="coachSportsSection" style="display: none; padding-top: 10px; border-top: 1px solid var(--slate-100);">
+          <label class="field-label">Sports You Coach <span style="font-weight: 500; color: var(--slate-400);">(Optional)</span></label>
+          <div class="chip-group" id="sportChipContainer"></div>
         </div>
       </section>
 
@@ -846,14 +861,16 @@
             <div class="avatar-picker-title">Profile Photo (Optional)</div>
             <div class="avatar-picker-sub">JPG, PNG or WEBP</div>
             <div class="avatar-btn-group">
-              <button type="button" id="btnPickAvatar" class="btn-avatar-pick" onclick="document.getElementById('inpAvatarFile').click()">
+              <button type="button" id="btnPickAvatar" class="btn-avatar-pick"
+                onclick="document.getElementById('inpAvatarFile').click()">
                 Upload Photo
               </button>
               <button type="button" id="btnRemoveAvatar" class="btn-avatar-remove" onclick="clearSelectedAvatar()">
                 Remove
               </button>
             </div>
-            <input type="file" id="inpAvatarFile" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="onAvatarFilePicked(event)" />
+            <input type="file" id="inpAvatarFile" accept="image/jpeg,image/png,image/webp" style="display:none"
+              onchange="onAvatarFilePicked(event)" />
           </div>
         </div>
 
@@ -863,13 +880,8 @@
             <span class="char-count" id="expertiseCount">0/150</span>
           </div>
           <div class="input-box">
-            <input
-              type="text"
-              id="inpExpertise"
-              maxlength="150"
-              placeholder="Enter your coaching specializations"
-              oninput="renderExpertisePreview()"
-            />
+            <input type="text" id="inpExpertise" maxlength="150" placeholder="Enter your coaching specializations"
+              oninput="renderExpertisePreview()" />
           </div>
           <div class="helper-text">Separate multiple skills with commas.</div>
           <div class="tags-preview" id="expertisePreview"></div>
@@ -881,12 +893,8 @@
             <span class="char-count" id="bioCount">0/500</span>
           </div>
           <div class="textarea-box">
-            <textarea
-              id="inpBio"
-              maxlength="500"
-              placeholder="Write about your coaching experience and certifications"
-              oninput="updateBioCount()"
-            ></textarea>
+            <textarea id="inpBio" maxlength="500" placeholder="Write about your coaching experience and certifications"
+              oninput="updateBioCount()"></textarea>
           </div>
         </div>
       </section>
@@ -902,7 +910,8 @@
       <div class="success-icon-badge">✓</div>
       <div class="pending-pill">⏳ Pending Admin Approval</div>
       <h2>Application Submitted!</h2>
-      <p>Thank you for applying to coach at DC Sports Academy. Our admin or branch manager will review and activate your account shortly.</p>
+      <p>Thank you for applying to coach at DC Sports Academy. Our admin or branch manager will review and activate your
+        account shortly.</p>
 
       <div class="success-info-box">
         <div class="info-row">
@@ -923,14 +932,16 @@
         </div>
       </div>
 
-      <a href="https://play.google.com/store/apps/details?id=com.rishabj21.dcsportsacademy" target="_blank" class="btn-download-app">
+      <a href="https://play.google.com/store/apps/details?id=com.rishabj21.dcsportsacademy" target="_blank"
+        class="btn-download-app">
         <span>📲 Download DC Sports Mobile App</span>
       </a>
     </div>
 
     <footer>
       <p>
-        &copy; 2026 DC Sports Academy &bull; <a href="https://rishabjuyal.github.io/DC-sports-privacy-policy/" target="_blank">Privacy Policy</a>
+        &copy; 2026 DC Sports Academy &bull; <a href="https://rishabjuyal.github.io/DC-sports-privacy-policy/"
+          target="_blank">Privacy Policy</a>
       </p>
     </footer>
 
@@ -964,7 +975,9 @@
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allAcademies = [];
+    let allSports = [];
     let selectedAcademyId = '';
+    let selectedSportIds = [];
     let pendingAvatarBase64 = '';
     let pendingAvatarMime = 'image/jpeg';
 
@@ -987,14 +1000,14 @@
     async function loadAcademies() {
       const container = document.getElementById('academyChipContainer');
       try {
-        const { data, error } = await db
-          .from('academies')
-          .select('id, name, address, code')
-          .eq('active', true)
-          .order('name');
+        const [acadRes, sportRes] = await Promise.all([
+          db.from('academies').select('id, name, address, code').eq('active', true).order('name'),
+          db.from('sports').select('id, name, icon, academy_id').eq('active', true).order('name'),
+        ]);
 
-        if (error) throw error;
-        allAcademies = data || [];
+        if (acadRes.error) throw acadRes.error;
+        allAcademies = acadRes.data || [];
+        allSports = sportRes.data || [];
 
         if (allAcademies.length === 0) {
           container.innerHTML = '<div style="font-size: 12px; color: var(--slate-400);">No active branches found.</div>';
@@ -1003,6 +1016,7 @@
 
         selectedAcademyId = allAcademies[0].id;
         renderAcademyChips();
+        renderSportChips();
       } catch (err) {
         console.error('Failed to load academies:', err);
         container.innerHTML = '<div style="font-size: 12px; color: var(--rose-500);">Failed to load branches. Please refresh.</div>';
@@ -1020,7 +1034,41 @@
         btn.textContent = acad.name;
         btn.onclick = () => {
           selectedAcademyId = acad.id;
+          selectedSportIds = [];
           renderAcademyChips();
+          renderSportChips();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSportChips() {
+      const section = document.getElementById('coachSportsSection');
+      const container = document.getElementById('sportChipContainer');
+      if (!section || !container) return;
+
+      const branchSports = allSports.filter((s) => !s.academy_id || s.academy_id === selectedAcademyId);
+      if (branchSports.length === 0) {
+        section.style.display = 'none';
+        container.innerHTML = '';
+        return;
+      }
+
+      section.style.display = 'block';
+      container.innerHTML = '';
+      branchSports.forEach((sp) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = selectedSportIds.includes(sp.id);
+        btn.className = `branch-chip ${isSelected ? 'active' : ''}`;
+        btn.textContent = sp.name;
+        btn.onclick = () => {
+          if (selectedSportIds.includes(sp.id)) {
+            selectedSportIds = selectedSportIds.filter((id) => id !== sp.id);
+          } else {
+            selectedSportIds = [...selectedSportIds, sp.id];
+          }
+          renderSportChips();
         };
         container.appendChild(btn);
       });
@@ -1195,7 +1243,7 @@
       if (!stage) return;
       const getPos = (e) => {
         const pt = e.touches ? e.touches[0] : e;
-        return { x: pt.clientX, y: pt.clientY };
+        return {x: pt.clientX, y: pt.clientY};
       };
       const start = (e) => {
         isDraggingCrop = true;
@@ -1211,13 +1259,13 @@
         cropOffsetY = pos.y - dragStartY;
         drawCropCanvas();
       };
-      const end = () => { isDraggingCrop = false; };
+      const end = () => {isDraggingCrop = false;};
 
       stage.addEventListener('mousedown', start);
       window.addEventListener('mousemove', move);
       window.addEventListener('mouseup', end);
-      stage.addEventListener('touchstart', start, { passive: false });
-      window.addEventListener('touchmove', move, { passive: false });
+      stage.addEventListener('touchstart', start, {passive: false});
+      window.addEventListener('touchmove', move, {passive: false});
       window.addEventListener('touchend', end);
     })();
 
@@ -1227,13 +1275,29 @@
 
       const btn = document.getElementById('btnSubmitForm');
       const name = document.getElementById('inpName').value.trim();
-      const phone = document.getElementById('inpPhone').value.trim();
-      const emergencyPhone = document.getElementById('inpEmergencyPhone').value.trim();
+      const phone = document.getElementById('inpPhone').value.trim().replace(/[^0-9]/g, '');
+      const emergencyPhone = document.getElementById('inpEmergencyPhone').value.trim().replace(/[^0-9]/g, '');
       const dob = document.getElementById('inpDob').value.trim();
       const email = document.getElementById('inpEmail').value.trim().toLowerCase();
-      const password = document.getElementById('inpPassword').value;
+      const password = document.getElementById('inpPassword').value.trim();
       const expertise = document.getElementById('inpExpertise').value.trim();
       const bio = document.getElementById('inpBio').value.trim();
+
+      // Merge selected sports into expertise tags (identical to app/register-coach.tsx)
+      const selectedSportNames = allSports
+        .filter((s) => selectedSportIds.includes(s.id))
+        .map((s) => s.name);
+      const existingTags = expertise
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+      const mergedTags = [
+        ...selectedSportNames.filter(
+          (sp) => !existingTags.some((t) => t.toLowerCase() === sp.toLowerCase())
+        ),
+        ...existingTags,
+      ];
+      const finalExpertise = mergedTags.join(', ').slice(0, 150).trim();
 
       if (!name || name.length < 2) {
         showAlert('Please enter your full name.', 'error');
@@ -1247,7 +1311,7 @@
         showAlert('Please enter a valid 10-digit emergency contact number.', 'error');
         return;
       }
-      if (!email || !email.includes('@')) {
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         showAlert('Please enter a valid email address.', 'error');
         return;
       }
@@ -1278,7 +1342,7 @@
               p_email: email,
               p_password: password,
               p_academy_id: selectedAcademyId,
-              p_expertise: expertise || null,
+              p_expertise: finalExpertise || null,
               p_bio: bio || null,
               p_emergency_phone: emergencyPhone || null,
               p_date_of_birth: dob || null,
@@ -1291,13 +1355,13 @@
             throw new Error((edgeData && edgeData.error) || 'Could not submit application.');
           }
         } else {
-          const { data: rpcData, error: rpcErr } = await db.rpc('register_coach_public', {
+          const {data: rpcData, error: rpcErr} = await db.rpc('register_coach_public', {
             p_name: name,
             p_phone: phone,
             p_email: email,
             p_password: password,
             p_academy_id: selectedAcademyId,
-            p_expertise: expertise || null,
+            p_expertise: finalExpertise || null,
             p_bio: bio || null,
             p_emergency_phone: emergencyPhone || null,
             p_date_of_birth: dob || null,
@@ -1310,7 +1374,7 @@
         }
 
         if (window.confetti) {
-          window.confetti({ particleCount: 110, spread: 70, origin: { y: 0.6 } });
+          window.confetti({particleCount: 110, spread: 70, origin: {y: 0.6}});
         }
 
         const branch = allAcademies.find((a) => a.id === selectedAcademyId);
@@ -1321,7 +1385,7 @@
         document.getElementById('sucEmail').textContent = email;
         document.getElementById('sucBranch').textContent = branch ? branch.name : 'DC Sports Academy';
 
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({top: 0, behavior: 'smooth'});
       } catch (err) {
         showAlert(err.message || 'Coach registration failed. Please try again.', 'error');
       } finally {
@@ -1335,7 +1399,7 @@
       box.className = `alert-banner ${type}`;
       box.textContent = msg;
       box.style.display = 'flex';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({top: 0, behavior: 'smooth'});
     }
 
     function hideAlert() {
@@ -1343,4 +1407,5 @@
     }
   </script>
 </body>
+
 </html>
