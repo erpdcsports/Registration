@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | DC Sports Academy</title>
+  <meta name="description" content="Official Privacy Policy and Data Governance Charter for DC Sports Academy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #060e1e;
+      --navy-900: #0a1e3c;
+      --navy-800: #102a54;
+      --blue-600: #1688ff;
+      --blue-500: #2563eb;
+      --emerald-600: #059669;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-600: #475569;
+      --slate-900: #0f172a;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+      color: var(--slate-900);
+      line-height: 1.7;
+      padding: 40px 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrapper {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    /* Header Card */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-800) 100%);
+      border-radius: 24px;
+      padding: 48px 40px;
+      color: #ffffff;
+      box-shadow: 0 20px 40px -15px rgba(10, 30, 60, 0.25);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(22, 136, 255, 0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      margin-bottom: 16px;
+    }
+    .pill-badge .dot {
+      width: 7px;
+      height: 7px;
+      background-color: #34d399;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #34d399;
+    }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+    .hero-meta {
+      font-size: 14px;
+      color: #94a3b8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .hero-meta span strong {
+      color: #e2e8f0;
+    }
+
+    /* Content Body */
+    .content-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: 24px;
+      padding: 48px;
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 640px) {
+      body { padding: 16px 8px; }
+      .hero-card { padding: 28px 20px; border-radius: 18px; }
+      .content-card { padding: 24px 18px; border-radius: 18px; }
+      h1 { font-size: 26px; }
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-top: 36px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::before {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(180deg, var(--blue-600), var(--navy-900));
+      border-radius: 4px;
+    }
+    p {
+      color: var(--slate-600);
+      font-size: 15px;
+      margin-bottom: 16px;
+    }
+    .lead-text {
+      font-size: 16px;
+      color: #334155;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .feature-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+    .feature-box:hover {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .feature-box h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .feature-box p {
+      font-size: 13.5px;
+      color: #64748b;
+      margin: 0;
+      line-height: 1.6;
+    }
+    ul.styled-list {
+      list-style: none;
+      margin-bottom: 20px;
+    }
+    ul.styled-list li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 12px;
+      color: var(--slate-600);
+      font-size: 15px;
+    }
+    ul.styled-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      background: #ecfdf5;
+      color: #059669;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #a7f3d0;
+    }
+    ul.styled-list li strong {
+      color: var(--slate-900);
+    }
+
+    .notice-box {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 24px 0;
+      display: flex;
+      gap: 12px;
+    }
+    .notice-box .icon {
+      font-size: 20px;
+    }
+    .notice-box p {
+      margin: 0;
+      font-size: 14px;
+      color: #166534;
+      font-weight: 500;
+    }
+
+    /* Contact Card */
+    .contact-banner {
+      background: linear-gradient(135deg, #0A1E3C 0%, #172554 100%);
+      border-radius: 18px;
+      padding: 32px;
+      color: #ffffff;
+      margin-top: 40px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .contact-banner h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .contact-banner p {
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .contact-item {
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    .contact-item strong {
+      color: #ffffff;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .contact-item a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .contact-item a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 36px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <!-- Hero Card -->
+    <div class="hero-card">
+      <div class="pill-badge">
+        <span class="dot"></span> Official Legal Policy
+      </div>
+      <h1>Privacy Policy & Data Charter</h1>
+      <div class="hero-meta">
+        <span>Application: <strong>DC Sports Academy</strong></span>
+        <span>Version: <strong>1.0.0</strong></span>
+        <span>Effective Date: <strong>November 2026</strong></span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-card">
+      <p class="lead-text">
+        At <strong>DC Sports Academy</strong>, we maintain a steadfast commitment to the privacy, security, and confidential handling of all student, parent, coach, and staff information. This policy transparently explains our data practices in full compliance with Google Play Developer Program Policies.
+      </p>
+
+      <div class="notice-box">
+        <span class="icon">🏛️</span>
+        <p>
+          <strong>Operational Scope:</strong> The DC Sports Academy app is a specialized administrative platform for physical, on-ground sports coaching academies (Martial Arts, Boxing, Cricket, Football, Basketball, Skating, and Athletic Development). It manages student admissions, training schedules, attendance logs, and verified fee receipts.
+        </p>
+      </div>
+
+      <div class="section-title">1. Information We Collect</div>
+      <p>We strictly limit collection to details essential for sports training and academy management:</p>
+      <div class="feature-grid">
+        <div class="feature-box">
+          <h4>👤 Personal Identifiers</h4>
+          <p>Student full name, date of birth, emergency contact telephone number, and parent/guardian email address collected during registration.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🏟️ Academy Rosters</h4>
+          <p>Enrolled sports disciplines, batch allocations, session timings, daily roll-call attendance check-ins, and coach skill ratings.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🧾 Tuition Fee Records</h4>
+          <p>Monthly and quarterly tuition dues, offline reference IDs (UTR numbers), verified payment timestamps, and digital receipts.</p>
+        </div>
+        <div class="feature-box">
+          <h4>🔔 Device Push Tokens</h4>
+          <p>FCM device tokens utilized solely for transmitting urgent batch alerts, holiday announcements, and due fee reminders.</p>
+        </div>
+      </div>
+
+      <div class="section-title">2. How We Utilize Your Information</div>
+      <ul class="styled-list">
+        <li><strong>Roster & Capacity Management:</strong> To allocate student admissions into age-appropriate sports batches and prevent overcrowded training sessions.</li>
+        <li><strong>Attendance & Safety Accountability:</strong> To log daily attendance on the field and ensure emergency contacts are instantly accessible to coaches.</li>
+        <li><strong>Financial Ledgers & Receipts:</strong> To record verified tuition settlements, clear outstanding arrears, and issue official downloadable receipts.</li>
+        <li><strong>Academy Operational Alerts:</strong> To transmit automated batch timings, coach substitutions, weather notices, and quarterly report publications.</li>
+      </ul>
+
+      <div class="section-title">3. Third-Party Infrastructure & Security</div>
+      <p>All data is maintained on enterprise-grade, certified cloud infrastructure:</p>
+      <ul class="styled-list">
+        <li><strong>Supabase (PostgreSQL Cloud Engine):</strong> Encrypted in transit via Transport Layer Security (TLS 1.3) and protected at rest with granular Row-Level Security (RLS) policies.</li>
+        <li><strong>Firebase Cloud Messaging (Google FCM):</strong> High-reliability notification transport strictly for device-level academy communications.</li>
+        <li><strong>Zero Data Monetization:</strong> We do not sell, license, rent, or trade student or family personal information to any marketing or advertisement networks.</li>
+      </ul>
+
+      <div class="section-title">4. Children's Privacy & Guardian Governance</div>
+      <p>
+        While our physical academy coaches children and young athletes, the DC Sports Academy mobile portal is designed for operation by <strong>parents, legal guardians, and adult students aged 18 and older</strong>. Student registrations and fee authorizations must be completed by a parent, legal guardian, or authorized academy manager.
+      </p>
+
+      <div class="section-title">5. Data Deletion & Account Control</div>
+      <p>
+        In strict adherence to Google Play Data Safety requirements, every user maintains full autonomy over their stored records:
+      </p>
+      <ul class="styled-list">
+        <li><strong>Account Deletion:</strong> You may submit an account or data deletion request at any time by emailing <a href="mailto:dc.martialart@gmail.com" style="color: var(--blue-600); font-weight: 600;">dc.martialart@gmail.com</a>. All personal identity and profile links will be purged within 7 business days.</li>
+        <li><strong>Profile Rectification:</strong> Incorrect contact numbers or names can be rectified directly through your academy branch office or via the in-app profile editor.</li>
+      </ul>
+
+      <!-- Contact Banner -->
+      <div class="contact-banner">
+        <h3>Academy Helpdesk & Data Governance</h3>
+        <p>For inquiries regarding this privacy charter or student record assistance:</p>
+        <div class="contact-grid">
+          <div class="contact-item">
+            <strong>Campus Headquarters</strong>
+            DC Sports, 1145, Sector 46 Road, Huda Colony, Sector 46, Gurugram, Haryana 122003, India
+          </div>
+          <div class="contact-item">
+            <strong>Official Support Email</strong>
+            <a href="mailto:dc.martialart@gmail.com">dc.martialart@gmail.com</a>
+          </div>
+          <div class="contact-item">
+            <strong>Administrative Helpline</strong>
+            +91 80100 06653 (Mon – Sat, 9 AM – 6 PM IST)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 DC Sports Academy. All rights reserved. • Built for Athletic Excellence.
+    </footer>
+  </div>
+
+</body>
+</html>
